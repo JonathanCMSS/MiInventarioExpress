@@ -1,0 +1,79 @@
+<div class="row justify-content-center">
+  <div class="col-md-8">
+    <div class="card shadow border-0">
+      <div class="card-header {{#if editar}}bg-warning{{else}}bg-primary{{/if}} text-white py-3">
+        <h4 class="mb-0">
+          <i class="fas {{#if editar}}fa-edit{{else}}fa-plus{{/if}} me-2"></i>
+          {{#if editar}}Editar Producto{{else}}Nuevo Producto{{/if}}
+        </h4>
+      </div>
+      <div class="card-body p-4">
+
+        {{#if errors}}
+        <div class="alert alert-danger">
+          {{#each errors}}<div>• {{this}}</div>{{/each}}
+        </div>
+        {{/if}}
+
+        <form action="{{#if editar}}/productos/{{producto._id}}?_method=PUT{{else}}/productos{{/if}}"
+              method="POST" enctype="multipart/form-data">
+
+          <div class="row">
+            <div class="col-md-6 mb-3">
+              <label class="form-label">Nombre *</label>
+              <input type="text" name="nombre" class="form-control" value="{{producto.nombre}}" required />
+            </div>
+            <div class="col-md-3 mb-3">
+              <label class="form-label">Precio ($) *</label>
+              <input type="number" name="precio" class="form-control" step="0.01" min="0"
+                     value="{{producto.precio}}" required />
+            </div>
+            <div class="col-md-3 mb-3">
+              <label class="form-label">Stock</label>
+              <input type="number" name="stock" class="form-control" min="0"
+                     value="{{producto.stock}}" />
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">Categoría</label>
+            <select name="categoria" class="form-select">
+              {{#each categorias}}
+              <option value="{{this}}" {{#ifeq this ../producto.categoria}}selected{{/ifeq}}>{{this}}</option>
+              {{/each}}
+            </select>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">Descripción *</label>
+            <textarea name="descripcion" class="form-control" rows="3" required>{{producto.descripcion}}</textarea>
+          </div>
+
+          <div class="mb-4">
+            <label class="form-label">
+              Imagen del producto
+              <small class="text-muted">(jpg/png/webp, máx. 2MB)</small>
+            </label>
+            {{#if producto.imagen}}
+            <div class="mb-2">
+              <img src="/uploads/{{producto.imagen}}" alt="imagen actual"
+                   style="height:80px;border-radius:8px;object-fit:cover;"
+                   onerror="this.style.display='none'" />
+              <small class="text-muted d-block mt-1">Imagen actual</small>
+            </div>
+            {{/if}}
+            <input type="file" name="imagen" class="form-control" accept="image/jpeg,image/png,image/webp" />
+          </div>
+
+          <div class="d-flex gap-2">
+            <button type="submit" class="btn {{#if editar}}btn-warning{{else}}btn-primary{{/if}}">
+              <i class="fas fa-save me-1"></i>
+              {{#if editar}}Actualizar{{else}}Guardar{{/if}}
+            </button>
+            <a href="/productos" class="btn btn-outline-secondary">Cancelar</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>

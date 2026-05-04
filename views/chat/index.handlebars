@@ -1,0 +1,77 @@
+<div class="row justify-content-center">
+  <div class="col-md-8">
+    <div class="card shadow border-0">
+      <div class="card-header bg-dark text-white py-3 d-flex justify-content-between align-items-center">
+        <h5 class="mb-0"><i class="fas fa-comments me-2"></i>Chat de Administradores</h5>
+        <span class="badge bg-success" id="onlineCount">Conectando...</span>
+      </div>
+      <div class="card-body p-0">
+        <div id="mensajes" class="chat-box p-3" style="height:420px;overflow-y:auto;background:#f8f9fa;">
+          <p class="text-center text-muted mt-4">
+            <i class="fas fa-comments fa-2x mb-2 d-block"></i>
+            Bienvenido al chat, <strong>{{userName}}</strong>
+          </p>
+        </div>
+      </div>
+      <div class="card-footer bg-white p-3">
+        <div class="input-group">
+          <input id="inputMsg" type="text" class="form-control" placeholder="Escribe un mensaje..."
+                 maxlength="300" autocomplete="off" />
+          <button id="btnEnviar" class="btn btn-primary">
+            <i class="fas fa-paper-plane"></i>
+          </button>
+        </div>
+        <small class="text-muted">Presiona Enter o el botón para enviar</small>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script>
+  const socket   = io();
+  const userName  = "{{userName}}";
+  const mensajes  = document.getElementById('mensajes');
+  const inputMsg  = document.getElementById('inputMsg');
+  const btnEnviar = document.getElementById('btnEnviar');
+  const onlineCount = document.getElementById('onlineCount');
+
+  socket.emit('unirse', userName);
+
+  socket.on('usuariosOnline', count => {
+    onlineCount.textContent = count + ' en línea';
+  });
+
+  socket.on('mensajeChat', ({ usuario, texto, hora }) => {
+    const esMio = usuario === userName;
+    const div = document.createElement('div');
+    div.className = `d-flex ${esMio ? 'justify-content-end' : 'justify-content-start'} mb-2`;
+    div.innerHTML = `
+      <div class="chat-bubble ${esMio ? 'bg-primary text-white' : 'bg-white border'} px-3 py-2 rounded-3 shadow-sm" style="max-width:75%;">
+        ${!esMio ? `<small class="fw-bold text-primary d-block">${usuario}</small>` : ''}
+        <span>${texto}</span>
+        <small class="d-block opacity-75 mt-1" style="font-size:0.7rem">${hora}</small>
+      </div>`;
+    mensajes.appendChild(div);
+    mensajes.scrollTop = mensajes.scrollHeight;
+  });
+
+  socket.on('notificacion', msg => {
+    const div = document.createElement('div');
+    div.className = 'text-center my-2';
+    div.innerHTML = `<small class="text-muted badge bg-light text-dark border">${msg}</small>`;
+    mensajes.appendChild(div);
+    mensajes.scrollTop = mensajes.scrollHeight;
+  });
+
+  function enviar() {
+    const texto = inputMsg.value.trim();
+    if (!texto) return;
+    socket.emit('mensajeChat', texto);
+    inputMsg.value = '';
+    inputMsg.focus();
+  }
+
+  btnEnviar.addEventListener('click', enviar);
+  inputMsg.addEventListener('keypress', e => { if (e.key === 'Enter') enviar(); });
+</script>

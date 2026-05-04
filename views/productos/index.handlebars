@@ -1,0 +1,100 @@
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h2><i class="fas fa-boxes me-2 text-primary"></i>Inventario de Productos</h2>
+  <a href="/productos/nuevo" class="btn btn-primary">
+    <i class="fas fa-plus me-1"></i>Nuevo Producto
+  </a>
+</div>
+
+{{#if success}}
+<div class="alert alert-success alert-dismissible fade show">{{success}}
+  <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+</div>
+{{/if}}
+{{#if error}}
+<div class="alert alert-danger alert-dismissible fade show">{{error}}
+  <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+</div>
+{{/if}}
+
+<!-- Filtros -->
+<div class="card mb-4 shadow-sm">
+  <div class="card-body">
+    <form action="/productos" method="GET" class="row g-3 align-items-end">
+      <div class="col-md-6">
+        <label class="form-label">Buscar por nombre</label>
+        <input type="text" name="buscar" class="form-control" value="{{buscar}}" placeholder="Ej: Laptop..." />
+      </div>
+      <div class="col-md-4">
+        <label class="form-label">Categoría</label>
+        <select name="categoria" class="form-select">
+          <option value="">Todas</option>
+          {{#each categorias}}
+          <option value="{{this}}" {{#ifeq this ../categoriaActiva}}selected{{/ifeq}}>{{this}}</option>
+          {{/each}}
+        </select>
+      </div>
+      <div class="col-md-2">
+        <button type="submit" class="btn btn-outline-primary w-100">
+          <i class="fas fa-search"></i> Filtrar
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Tabla de productos -->
+{{#if productos.length}}
+<div class="table-responsive shadow-sm rounded">
+  <table class="table table-hover align-middle mb-0 bg-white">
+    <thead class="table-primary">
+      <tr>
+        <th>Imagen</th>
+        <th>Nombre</th>
+        <th>Categoría</th>
+        <th>Precio</th>
+        <th>Stock</th>
+        <th>Acciones</th>
+      </tr>
+    </thead>
+    <tbody>
+      {{#each productos}}
+      <tr>
+        <td>
+          <img src="/uploads/{{imagen}}" alt="{{nombre}}"
+               class="rounded" style="width:55px;height:55px;object-fit:cover;"
+               onerror="this.src='/img/placeholder.png'" />
+        </td>
+        <td><strong>{{nombre}}</strong><br><small class="text-muted">{{descripcion}}</small></td>
+        <td><span class="badge bg-info text-dark">{{categoria}}</span></td>
+        <td class="fw-bold text-success">${{precio}}</td>
+        <td>
+          {{#if stock}}
+          <span class="badge bg-success">{{stock}} und.</span>
+          {{else}}
+          <span class="badge bg-danger">Sin stock</span>
+          {{/if}}
+        </td>
+        <td>
+          <a href="/productos/{{_id}}/editar" class="btn btn-sm btn-warning me-1">
+            <i class="fas fa-edit"></i>
+          </a>
+          <form action="/productos/{{_id}}?_method=DELETE" method="POST" class="d-inline"
+                onsubmit="return confirm('¿Eliminar este producto?')">
+            <button type="submit" class="btn btn-sm btn-danger">
+              <i class="fas fa-trash"></i>
+            </button>
+          </form>
+        </td>
+      </tr>
+      {{/each}}
+    </tbody>
+  </table>
+</div>
+<p class="text-muted mt-2"><small>Total: {{productos.length}} productos</small></p>
+{{else}}
+<div class="text-center py-5">
+  <i class="fas fa-box-open fa-4x text-muted mb-3"></i>
+  <h5 class="text-muted">No se encontraron productos</h5>
+  <a href="/productos/nuevo" class="btn btn-primary mt-2">Crear el primero</a>
+</div>
+{{/if}}
